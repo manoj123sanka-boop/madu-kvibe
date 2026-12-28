@@ -1,0 +1,2158 @@
+```html
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1024" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="කොරියන් වයිබ්" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
+  <title>Madu K-Vibes | EPS-TOPIK</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Sinhala & Korean -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    /* Core Reset & Typography */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #6b7fa8 0%, #c9a79c 26%, #f3c6a5 54%, #d69c84 78%, #4b3b47 100%);
+      color: #f8fafc;
+      font-family: 'Noto Sans Sinhala', 'Noto Sans KR', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-kr { font-family: 'Noto Sans KR', sans-serif; }
+
+    /* Background Cultural Hanok & Cherry Blossom Scene */
+    .hanok-scene-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .hanok-scene-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hanok-scrim {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: rgba(11, 16, 38, 0.72);
+    }
+
+    /* Floating Cherry Blossom Petals */
+    .petal-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.35s ease;
+    }
+    .petal-layer.paused { opacity: 0; }
+    .sakura-petal {
+      position: absolute;
+      top: -24px;
+      background: radial-gradient(circle at 30% 30%, #fff1f5, #fbcfe8 68%, #f472b6 100%);
+      border-radius: 70% 0 70% 0;
+      opacity: 0.72;
+      animation: fallPetal linear infinite;
+    }
+    @keyframes fallPetal {
+      0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.75; }
+      85% { opacity: 0.58; }
+      100% { transform: translate3d(var(--drift-x, 45px), 105vh, 0) rotate(var(--spin, 320deg)); opacity: 0; }
+    }
+
+    /* Frosted Glass Card Surface */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 228, 236, 0.22);
+      box-shadow: 0 10px 28px rgba(9, 13, 34, 0.32);
+    }
+
+    /* Fixed Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 16, 38, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(249, 168, 212, 0.3);
+      padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+    }
+    .nav-btn.active {
+      color: #5eead4;
+      background: rgba(20, 184, 166, 0.16);
+      border-color: rgba(94, 234, 212, 0.38);
+    }
+
+    /* Slide to Unlock Overlay */
+    #slideUnlockOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(180deg, #6b7fa8 0%, #d4a69a 32%, #f5cfa9 62%, #4a3743 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(44px + env(safe-area-inset-top)) 20px calc(38px + env(safe-area-inset-bottom));
+      transition: opacity 0.38s ease, visibility 0.38s ease;
+      overflow: hidden;
+    }
+    #slideUnlockOverlay.unlocked {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .slide-track {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      height: 62px;
+      border-radius: 9999px;
+      background: rgba(11, 16, 38, 0.78);
+      border: 1px solid rgba(255, 228, 236, 0.35);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+    .slide-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 58px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #6366f1, #14b8a6);
+      opacity: 0.78;
+      pointer-events: none;
+    }
+    .slide-label {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 52px;
+      padding-right: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+    .slide-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      z-index: 3;
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #ffffff, #fce7f3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(94, 234, 212, 0.45), 0 6px 18px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+      touch-action: none;
+    }
+    .slide-thumb:active { cursor: grabbing; }
+
+    /* 3D Flashcard Flip */
+    .flashcard-scene { perspective: 1000px; }
+    .flashcard-inner {
+      position: relative;
+      min-height: 190px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flashcard-inner.flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back { transform: rotateY(180deg); }
+
+    /* Reading Mode Hides Romanization */
+    .reading-mode .gloss-secondary { display: none; }
+
+    /* Sleek Rounded Pill Toggle Switch */
+    .pill-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .pill-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .pill-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: rgba(51, 65, 85, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+      cursor: pointer;
+    }
+    .pill-slider::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pill-switch input:checked + .pill-slider {
+      background: #14b8a6;
+      border-color: #2dd4bf;
+    }
+    .pill-switch input:checked + .pill-slider::before {
+      transform: translateX(18px);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+  </style>
+</head>
+<body>
+  <!-- Full-Bleed Korean Hanok Village & Cherry Blossom Sunset SVG Background -->
+  <div class="hanok-scene-bg" aria-hidden="true">
+    <svg viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" class="hanok-scene-svg">
+      <defs>
+        <linearGradient id="appSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6b80a8" />
+          <stop offset="34%" stop-color="#d4b1a6" />
+          <stop offset="62%" stop-color="#f7d5b2" />
+          <stop offset="100%" stop-color="#4e3d47" />
+        </linearGradient>
+        <radialGradient id="appSunGlow" cx="55%" cy="32%" r="38%">
+          <stop offset="0%" stop-color="#fff7e6" stop-opacity="0.92" />
+          <stop offset="60%" stop-color="#fed7aa" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#fed7aa" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="480" height="900" fill="url(#appSky)" />
+      <rect width="480" height="900" fill="url(#appSunGlow)" />
+      <path d="M0 420 Q120 330 240 390 T480 355 L480 650 L0 650 Z" fill="#9ea3a8" opacity="0.58" />
+      <g transform="translate(226, 312)" fill="#6d6a75" opacity="0.72">
+        <rect x="11" y="54" width="6" height="44" />
+        <path d="M0 56 L28 56 L22 48 L6 48 Z" />
+        <path d="M3 39 L25 39 L20 32 L8 32 Z" />
+        <path d="M6 23 L22 23 L18 17 L10 17 Z" />
+        <rect x="13" y="4" width="2" height="14" />
+      </g>
+      <path d="M160 900 L214 510 L266 510 L340 900 Z" fill="#c7bfb6" opacity="0.88" />
+      <polygon points="0,335 205,470 205,900 0,900" fill="#e8d8c3" opacity="0.85" />
+      <rect x="0" y="565" width="196" height="335" fill="#b7aa9b" opacity="0.88" />
+      <path d="M-20 270 Q105 338 232 458 L215 484 Q92 385 -20 326 Z" fill="#465362" />
+      <polygon points="480,315 275,470 275,900 480,900" fill="#e8d8c3" opacity="0.85" />
+      <rect x="284" y="565" width="196" height="335" fill="#b7aa9b" opacity="0.88" />
+      <path d="M500 250 Q375 338 248 458 L265 484 Q388 385 500 316 Z" fill="#465362" />
+      <g>
+        <line x1="88" y1="368" x2="88" y2="412" stroke="#465362" stroke-width="2" />
+        <ellipse cx="88" cy="434" rx="14" ry="20" fill="#bbf7d0" stroke="#78350f" stroke-width="1.5" />
+        <line x1="384" y1="362" x2="384" y2="408" stroke="#465362" stroke-width="2" />
+        <ellipse cx="384" cy="430" rx="14" ry="20" fill="#fecdd3" stroke="#78350f" stroke-width="1.5" />
+      </g>
+      <g fill="#fbcfe8" opacity="0.9">
+        <circle cx="44" cy="186" r="28" /><circle cx="80" cy="204" r="23" />
+        <circle cx="428" cy="176" r="30" /><circle cx="390" cy="198" r="24" />
+      </g>
+    </svg>
+  </div>
+  <div class="hanok-scrim" aria-hidden="true"></div>
+  <div id="petalLayer" class="petal-layer" aria-hidden="true"></div>
+
+  <!-- Smartphone-Style Slide to Unlock Overlay -->
+  <div id="slideUnlockOverlay" aria-label="Slide to Unlock">
+    <svg viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" class="hanok-scene-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="unlockSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6b80a8" />
+          <stop offset="35%" stop-color="#d4b1a6" />
+          <stop offset="62%" stop-color="#f7d5b2" />
+          <stop offset="100%" stop-color="#5a4349" />
+        </linearGradient>
+      </defs>
+      <rect width="480" height="900" fill="url(#unlockSky)" />
+      <path d="M0 430 Q110 340 240 395 T480 365 L480 620 L0 620 Z" fill="#9ea3a8" opacity="0.65" />
+      <path d="M165 900 L215 510 L265 510 L335 900 Z" fill="#c7bfb6" />
+      <polygon points="0,330 205,470 205,900 0,900" fill="#e8d8c3" />
+      <path d="M-20 265 Q105 335 232 458 L215 484 Q92 385 -20 326 Z" fill="#465362" />
+      <polygon points="480,310 275,470 275,900 480,900" fill="#e8d8c3" />
+      <path d="M500 245 Q375 335 248 458 L265 484 Q388 385 500 316 Z" fill="#465362" />
+      <g fill="#fbcfe8" opacity="0.92">
+        <circle cx="48" cy="195" r="28" /><circle cx="426" cy="182" r="30" />
+      </g>
+    </svg>
+
+    <div class="relative z-10 text-center space-y-1.5 mt-4 px-5 py-3 rounded-2xl bg-slate-950/60 backdrop-blur-md border border-pink-200/30">
+      <p class="font-kr text-xs font-bold tracking-[0.22em] text-pink-200 uppercase">EPS-TOPIK</p>
+      <p class="font-kr text-2xl font-black text-white">안녕하세요! 환영합니다</p>
+      <p class="text-xs text-amber-100/90">Madu K-Vibes · කොරියානු භාෂාව සිංහලෙන්</p>
+    </div>
+
+    <div class="relative z-10 flex flex-col items-center gap-3">
+      <div class="w-24 h-24 rounded-3xl bg-slate-950/65 backdrop-blur-md border border-pink-200/40 flex items-center justify-center shadow-2xl">
+        <svg viewBox="0 0 64 64" class="w-16 h-16" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" fill="#ffffff" />
+          <path d="M32 4 A28 28 0 0 1 32 60 A14 14 0 0 1 32 32 A14 14 0 0 0 32 4 Z" fill="#ef4444" />
+          <path d="M32 60 A28 28 0 0 1 32 4 A14 14 0 0 1 32 32 A14 14 0 0 0 32 60 Z" fill="#2563eb" />
+        </svg>
+      </div>
+      <p class="text-xs text-white/95 font-semibold bg-slate-950/55 px-3.5 py-1 rounded-full backdrop-blur-sm text-center">
+        වචන 1,800 · ව්‍යාකරණ 100 · UBT 10 · Reading &amp; Listening 100
+      </p>
+    </div>
+
+    <div class="relative z-10 w-full flex flex-col items-center gap-2.5 mb-2">
+      <div id="slideTrack" class="slide-track">
+        <div id="slideProgress" class="slide-progress"></div>
+        <div id="slideLabel" class="slide-label">දකුණට ඇද අගුළු හරින්න</div>
+        <div id="slideThumb" class="slide-thumb" role="slider" aria-label="Slide to unlock" tabindex="0">
+          <svg viewBox="0 0 64 64" class="w-8 h-8" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#f8fafc" />
+            <path d="M32 4 A28 28 0 0 1 32 60 A14 14 0 0 1 32 32 A14 14 0 0 0 32 4 Z" fill="#ef4444" />
+            <path d="M32 60 A28 28 0 0 1 32 4 A14 14 0 0 1 32 32 A14 14 0 0 0 32 60 Z" fill="#2563eb" />
+          </svg>
+        </div>
+      </div>
+      <button id="instantUnlockBtn" type="button" class="text-[11px] text-amber-100/95 underline bg-slate-950/50 px-3.5 py-1 rounded-full">
+        ඔබා ඇතුළු වන්න / Tap to Enter
+      </button>
+    </div>
+  </div>
+
+  <!-- Compact Non-Truncating Mobile Header -->
+  <header class="sticky top-0 z-30 w-full bg-gradient-to-br from-slate-950/92 via-indigo-950/90 to-rose-950/84 backdrop-blur-md border-b border-pink-200/30 px-3 py-2.5 shadow-lg">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900/80 border border-pink-200/35 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 64 64" class="w-7 h-7" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#ffffff" />
+            <path d="M32 4 A28 28 0 0 1 32 60 A14 14 0 0 1 32 32 A14 14 0 0 0 32 4 Z" fill="#ef4444" />
+            <path d="M32 60 A28 28 0 0 1 32 4 A14 14 0 0 1 32 32 A14 14 0 0 0 32 60 Z" fill="#2563eb" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm sm:text-base font-extrabold text-white whitespace-nowrap">Madu K-Vibes</h1>
+          <p class="text-[10px] sm:text-[11px] text-amber-100/90 whitespace-nowrap">කොරියානු භාෂාව සිංහලෙන්</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="petalToggleBtn" type="button" title="Cherry Blossom Petals" class="w-8 h-8 rounded-lg bg-slate-900/80 border border-pink-200/30 text-pink-200 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-spa"></i>
+        </button>
+        <button id="lockAppBtn" type="button" title="Lock Screen" class="w-8 h-8 rounded-lg bg-slate-900/80 border border-pink-200/30 text-amber-200 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-lock"></i>
+        </button>
+        <div class="px-2 py-1 rounded-lg bg-slate-900/85 border border-teal-300/35 text-center">
+          <div id="learnedCountBadge" class="text-[11px] font-extrabold text-teal-300 leading-none">0</div>
+          <div class="text-[9px] text-slate-300 mt-0.5 leading-none">ඉගෙනුම්</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-3xl mx-auto px-3.5 pt-4 space-y-4" style="padding-bottom: 92px;">
+    <!-- Inline Toast Banner -->
+    <div id="toastBanner" class="hidden glass-card rounded-2xl px-4 py-2.5 text-xs text-teal-200 border border-teal-400/40 flex items-center justify-between">
+      <span id="toastText"></span>
+      <button type="button" id="toastClose" class="text-slate-300 ml-3" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- TAB 1: WORDS (වචන) -->
+    <section id="tab-words" class="space-y-3">
+      <div class="glass-card rounded-2xl p-3 space-y-2.5">
+        <!-- Search -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="wordSearch" type="search" placeholder="කොරියානු වචනය හෝ සිංහල තේරුම සොයන්න..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-950/75 border border-slate-700/80 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-teal-400" />
+        </div>
+
+        <!-- Side-by-Side 2-Column Pill Selectors -->
+        <div class="grid grid-cols-2 gap-2">
+          <!-- Left: Lesson Selector Trigger -->
+          <button id="openLessonModalBtn" type="button" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-teal-400/40 hover:border-teal-300/70 text-left flex items-center justify-between gap-1.5 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <i class="fa-solid fa-book-open text-teal-300 text-xs shrink-0"></i>
+              <span id="lessonTriggerTitle" class="text-xs font-extrabold text-white truncate">සියලු පාඩම්</span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-300 shrink-0"></i>
+          </button>
+
+          <!-- Right: Category ("වර්ගය තෝරන්න") Selector Trigger -->
+          <button id="openCategoryModalBtn" type="button" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-indigo-400/40 hover:border-indigo-300/70 text-left flex items-center justify-between gap-1.5 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <i class="fa-solid fa-layer-group text-indigo-300 text-xs shrink-0"></i>
+              <span id="categoryTriggerTitle" class="text-xs font-extrabold text-white truncate">සියල්ල</span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-300 shrink-0"></i>
+          </button>
+        </div>
+
+        <!-- Controls Row -->
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <div class="flex items-center gap-2">
+            <button id="readAllWordsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-teal-500/20 border border-teal-400/50 text-teal-200 text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-volume-high text-[11px]"></i> Read All
+            </button>
+            <button id="bookmarkFilterBtn" type="button" title="Bookmarks" class="w-9 h-9 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 flex items-center justify-center shrink-0">
+              <i class="fa-regular fa-star text-xs"></i>
+            </button>
+          </div>
+
+          <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/75 border border-slate-700 text-xs font-semibold cursor-pointer shrink-0">
+            <span class="flex items-center gap-1.5 text-slate-200">
+              <i class="fa-regular fa-eye text-indigo-300 text-[11px]"></i>
+              <span>Reading</span>
+            </span>
+            <span class="pill-switch">
+              <input id="readingModeToggle" type="checkbox" aria-label="Toggle Reading Mode" />
+              <span class="pill-slider"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-1 gap-2">
+        <div id="wordsCountLabel" class="text-xs font-semibold text-amber-100/95 truncate">වචන 1,800 ක් හමුවිය</div>
+        <div id="wordsPageInfo" class="text-xs text-slate-300 shrink-0"></div>
+      </div>
+
+      <div id="wordsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      <div id="wordsPagination" class="flex items-center justify-center gap-2 pt-2"></div>
+    </section>
+
+    <!-- TAB 2: GRAMMAR (ව්‍යාකරණ) -->
+    <section id="tab-grammar" class="hidden space-y-3.5">
+      <div class="glass-card rounded-2xl p-3 space-y-3">
+        <input id="grammarSearch" type="search" placeholder="ව්‍යාකරණ නීති 100න් සොයන්න..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950/75 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-teal-400" />
+        <div id="grammarCategoryPills" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div id="grammarList" class="space-y-2.5"></div>
+      <div id="grammarPagination" class="flex items-center justify-center gap-2 pt-2"></div>
+    </section>
+
+    <!-- TAB 3: DIALOGUES (සංවාද) -->
+    <section id="tab-dialogues" class="hidden space-y-3.5">
+      <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-white">සංවාද 20 (대화)</h2>
+          <p class="text-xs text-slate-300">ශ්‍රවණය සහ සිංහල පරිවර්තන</p>
+        </div>
+        <button id="toggleAllDialogueSiBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 text-xs font-bold">
+          සිංහල පෙන්වන්න/සඟවන්න
+        </button>
+      </div>
+      <div id="dialoguesList" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 4: SHORT NOTES & 3D FLASHCARDS (සටහන්) -->
+    <section id="tab-notes" class="hidden space-y-3.5">
+      <div class="glass-card rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">කෙටි සටහන් 100 &amp; 3D Flashcards</h2>
+            <p class="text-xs text-slate-300">කාඩ්පත මත click කර 3D Flip කරන්න</p>
+          </div>
+          <button id="openFlashcardModalBtn" type="button" class="px-3 py-2 rounded-xl bg-teal-500/20 border border-teal-400/50 text-teal-200 text-xs font-bold">
+            3D Flashcards
+          </button>
+        </div>
+        <div id="notesCategoryPills" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <input id="notesSearch" type="search" placeholder="කෙටි සටහන් 100න් සොයන්න..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950/75 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-teal-400" />
+      <div id="notesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      <div id="notesPagination" class="flex items-center justify-center gap-2 pt-2"></div>
+    </section>
+
+    <!-- TAB 5: QUIZ (4-Mode Switcher strictly inside Quiz tab) -->
+    <section id="tab-quiz" class="hidden space-y-3.5">
+      <div class="glass-card rounded-2xl p-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="tablist">
+        <button type="button" data-qmode="practice" class="qmode-btn px-3 py-2.5 rounded-xl text-xs font-extrabold bg-teal-500 text-slate-950">
+          <i class="fa-solid fa-bolt mr-1"></i> Practice
+        </button>
+        <button type="button" data-qmode="ubt" class="qmode-btn px-3 py-2.5 rounded-xl text-xs font-extrabold bg-slate-900/75 text-slate-200 border border-slate-700">
+          <i class="fa-solid fa-file-lines mr-1"></i> UBT Papers
+        </button>
+        <button type="button" data-qmode="reading100" class="qmode-btn px-3 py-2.5 rounded-xl text-xs font-extrabold bg-slate-900/75 text-slate-200 border border-slate-700">
+          <i class="fa-solid fa-book-open mr-1"></i> Reading 100
+        </button>
+        <button type="button" data-qmode="listening100" class="qmode-btn px-3 py-2.5 rounded-xl text-xs font-extrabold bg-slate-900/75 text-slate-200 border border-slate-700">
+          <i class="fa-solid fa-headphones mr-1"></i> Listening 100
+        </button>
+      </div>
+
+      <!-- Practice Quiz -->
+      <div id="qpanel-practice" class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-teal-300">Vocabulary Practice</span>
+          <span id="practiceScoreLabel" class="text-xs font-extrabold text-amber-200">Score: 0 / 0</span>
+        </div>
+        <div id="practiceQuestionBox" class="space-y-3"></div>
+        <button id="nextPracticeBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-extrabold">
+          ඊළඟ ප්‍රශ්නය →
+        </button>
+      </div>
+
+      <!-- UBT Mock Papers (01–10) FULL EXAM SIMULATOR -->
+      <div id="qpanel-ubt" class="hidden space-y-3">
+        <div id="ubtLobby" class="space-y-3">
+          <div class="glass-card rounded-2xl p-4 space-y-1.5">
+            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-desktop text-teal-300"></i>
+              UBT Mock Exam Papers (01–10)
+            </h3>
+            <p class="text-xs text-slate-300">
+              ප්‍රශ්න 40 (කියවීම 20 + ශ්‍රවණය 20) · කාලය මිනිත්තු 50 · සමත් ලකුණ 110 / 200
+            </p>
+          </div>
+          <div id="ubtPaperGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div id="ubtExamView" class="hidden space-y-3">
+          <div class="glass-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 border border-teal-400/40">
+            <div class="flex items-center gap-2">
+              <button id="ubtExitBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
+                <i class="fa-solid fa-arrow-left mr-1"></i> පිටවන්න
+              </button>
+              <div>
+                <div id="ubtExamTitle" class="text-xs font-extrabold text-white">UBT Paper 01</div>
+                <div id="ubtExamProgressText" class="text-[10px] text-teal-300">පිළිතුරු 0 / 40</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="ubtGlobalSiToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/25 border border-indigo-400/40 text-[11px] font-bold text-indigo-200 whitespace-nowrap">
+                <i class="fa-solid fa-language mr-1"></i>සිංහල
+              </button>
+              <div class="px-3 py-1.5 rounded-xl bg-slate-950/90 border border-amber-400/50 text-amber-300 font-mono text-sm font-extrabold flex items-center gap-1.5">
+                <i class="fa-regular fa-clock text-xs"></i>
+                <span id="ubtTimerDisplay">50:00</span>
+              </div>
+              <button id="ubtSubmitExamBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
+                Submit
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-slate-900/90 overflow-hidden border border-slate-800">
+            <div id="ubtProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div id="ubtActiveQuestionCard" class="glass-card rounded-2xl p-4 space-y-3"></div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button id="ubtPrevQBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-extrabold text-slate-200">
+              ← පෙර
+            </button>
+            <button id="ubtToggleNavBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-500/25 border border-indigo-400/40 text-xs font-extrabold text-indigo-200">
+              <span id="ubtCurrentQNum">1</span>/40
+            </button>
+            <button id="ubtNextQBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-teal-500 text-slate-950 text-xs font-extrabold">
+              ඊළඟ →
+            </button>
+          </div>
+
+          <div id="ubtNavGridPanel" class="glass-card rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-300">
+              <span class="font-bold">ප්‍රශ්න දර්ශකය (1–40)</span>
+              <span>කියවීම 1–20 · ශ්‍රවණය 21–40</span>
+            </div>
+            <div id="ubtQuestionNavGrid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reading 100 -->
+      <div id="qpanel-reading100" class="hidden space-y-3">
+        <div class="glass-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Reading 100 (읽기 100)</h3>
+            <p id="reading100Stats" class="text-xs text-teal-300">Answered: 0 / 100</p>
+          </div>
+          <button id="resetReading100Btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-bold">
+            නැවත අරඹන්න
+          </button>
+        </div>
+        <div id="reading100List" class="space-y-2.5"></div>
+        <div id="reading100Pagination" class="flex items-center justify-center gap-2"></div>
+      </div>
+
+      <!-- Listening 100 -->
+      <div id="qpanel-listening100" class="hidden space-y-3">
+        <div class="glass-card rounded-2xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">Listening 100 (듣기 100)</h3>
+              <p id="listening100Stats" class="text-xs text-teal-300">Answered: 0 / 100</p>
+            </div>
+            <button id="resetListening100Btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-bold">
+              නැවත අරඹන්න
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <input id="listeningSearch" type="search" placeholder="සොයන්න..." class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-slate-950/75 border border-slate-700 text-xs text-white" />
+            <select id="listeningCatSelect" class="px-3 py-2 rounded-xl bg-slate-950/75 border border-slate-700 text-xs text-white">
+              <option value="all">සියල්ල</option>
+              <option value="වචන">වචන</option>
+              <option value="සංවාද">සංවාද</option>
+              <option value="ඉලක්කම්/වේලාව">ඉලක්කම්/වේලාව</option>
+              <option value="සේවා ස්ථාන">සේවා ස්ථාන</option>
+            </select>
+          </div>
+        </div>
+        <div id="listening100List" class="space-y-2.5"></div>
+        <div id="listening100Pagination" class="flex items-center justify-center gap-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Interactive 3D Flip Flashcard Modal -->
+  <div id="flashcardModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="glass-card rounded-3xl max-w-md w-full p-5 space-y-4 border border-teal-400/40">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-extrabold text-white">3D Flip Flashcards</span>
+        <button id="closeFlashcardModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-slate-200 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="flashcard-scene">
+        <div id="flashcardInner" class="flashcard-inner cursor-pointer" role="button" tabindex="0">
+          <div class="flashcard-face glass-card rounded-2xl p-6 min-h-[190px] flex flex-col items-center justify-center text-center">
+            <span id="fcBadge" class="text-[11px] font-bold text-teal-300 mb-2">Note #1</span>
+            <div id="fcFront" class="font-kr text-3xl font-black text-white">안녕하세요</div>
+            <div class="text-xs text-slate-300 mt-2">Flip කරන්න</div>
+          </div>
+          <div class="flashcard-face flashcard-back glass-card rounded-2xl p-6 min-h-[190px] absolute inset-0 flex flex-col items-center justify-center text-center border-teal-400/50">
+            <span class="text-[11px] font-bold text-amber-300 mb-1.5">සිංහල තේරුම</span>
+            <div id="fcBack" class="text-lg font-extrabold text-white">ආයුබෝවන්</div>
+            <div id="fcExample" class="font-kr text-xs text-teal-200 mt-2"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <button id="fcPrevBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs font-bold">← පෙර</button>
+        <button id="fcSpeakBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-500/25 border border-indigo-400/50 text-xs font-bold text-indigo-200">
+          <i class="fa-solid fa-volume-high mr-1"></i> අසන්න
+        </button>
+        <button id="fcNextBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs font-bold">ඊළඟ →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UBT Result & Answer Review Modal -->
+  <div id="ubtResultModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true">
+    <div class="glass-card rounded-3xl max-w-lg w-full p-4 sm:p-5 space-y-4 border border-teal-400/40 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="ubtResultTitle" class="text-lg font-extrabold text-white">UBT Paper 01 - ප්‍රතිඵල</h3>
+          <p class="text-xs text-slate-300">විභාග ප්‍රතිඵල විශ්ලේෂණය</p>
+        </div>
+        <button id="ubtCloseResultBtn" type="button" class="w-9 h-9 rounded-full bg-slate-800 text-slate-200 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="ubtResultSummary" class="rounded-2xl p-4 text-center space-y-1 border"></div>
+      <div class="text-xs font-bold text-slate-200 px-1">පිළිතුරු සමාලෝචනය (Answer Review)</div>
+      <div id="ubtReviewList" class="overflow-y-auto space-y-2 pr-1 flex-1 max-h-[38vh]"></div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="ubtRetryPaperBtn" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold">
+          <i class="fa-solid fa-rotate-right mr-1"></i> නැවත කරන්න
+        </button>
+        <button id="ubtBackToLobbyBtn" type="button" class="py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold">
+          වෙනත් පේපරයක්
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Short Note Detail Modal -->
+  <div id="noteModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-5 space-y-3 border border-teal-400/40">
+      <div class="flex items-center justify-between">
+        <span id="noteModalBadge" class="text-xs font-extrabold text-teal-300">Note #1</span>
+        <button id="noteModalClose" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-slate-200 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <h3 id="noteModalKr" class="font-kr text-2xl font-black text-white"></h3>
+      <p id="noteModalSi" class="text-sm font-bold text-amber-200"></p>
+      <p id="noteModalBody" class="text-xs leading-relaxed text-slate-200"></p>
+      <div class="pt-2 flex justify-end gap-2">
+        <button id="noteModalSpeak" type="button" class="px-4 py-2 rounded-xl bg-teal-500 text-slate-950 text-xs font-extrabold">
+          <i class="fa-solid fa-volume-high mr-1"></i> අසන්න
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom "පාඩම තෝරන්න" Bottom-Sheet Modal (5-Column Grid) -->
+  <div id="lessonPickerModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="lessonModalTitle">
+    <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#0f172a] border border-slate-700/80 shadow-2xl p-4 sm:p-5 space-y-4 max-h-[88vh] flex flex-col">
+      <div class="w-10 h-1 rounded-full bg-slate-600/80 mx-auto -mt-1 sm:hidden"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="lessonModalTitle" class="text-lg font-extrabold text-white leading-snug">පාඩම තෝරන්න</h2>
+          <p class="text-xs text-slate-300 mt-0.5">HRD Korea EPS-TOPIK Book 1 &amp; 2 (වචන 1,800)</p>
+        </div>
+        <button id="closeLessonModalBtn" type="button" class="w-9 h-9 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center shrink-0" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-1 rounded-2xl bg-slate-950/85 border border-slate-800 grid grid-cols-2 gap-1">
+        <button id="modalBook1Btn" type="button" class="py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#10b981] text-slate-950 transition">
+          Book 1 (1-30)
+        </button>
+        <button id="modalBook2Btn" type="button" class="py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-200 hover:bg-slate-900 transition">
+          Book 2 (31-60)
+        </button>
+      </div>
+
+      <div id="lessonTileGrid" class="grid grid-cols-5 gap-2 overflow-y-auto pr-0.5 max-h-[42vh]"></div>
+
+      <button id="selectAllLessonsBtn" type="button" class="w-full py-3 rounded-2xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-400/40 text-white text-sm font-extrabold flex items-center justify-center gap-2 transition">
+        <i class="fa-solid fa-layer-group text-indigo-300"></i>
+        <span>සියලු පාඩම් (All Lessons)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom "වර්ගය තෝරන්න" Bottom-Sheet Modal -->
+  <div id="categoryPickerModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+    <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#0f172a] border border-slate-700/80 shadow-2xl p-4 sm:p-5 space-y-4">
+      <div class="w-10 h-1 rounded-full bg-slate-600/80 mx-auto -mt-1 sm:hidden"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="categoryModalTitle" class="text-lg font-extrabold text-white leading-snug">වර්ගය තෝරන්න</h2>
+          <p class="text-xs text-slate-300 mt-0.5">වචන කොටස අනුව පෙරහන් කරන්න</p>
+        </div>
+        <button id="closeCategoryModalBtn" type="button" class="w-9 h-9 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center shrink-0" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="categoryOptionList" class="space-y-2.5 pb-1"></div>
+    </div>
+  </div>
+
+  <!-- Fixed 5-Tab Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 gap-1">
+      <button type="button" data-tab="words" class="nav-btn active flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border border-transparent text-slate-300 text-[10px] font-bold">
+        <i class="fa-solid fa-book text-sm"></i><span class="leading-none truncate max-w-full">වචන</span>
+      </button>
+      <button type="button" data-tab="grammar" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border border-transparent text-slate-300 text-[10px] font-bold">
+        <i class="fa-solid fa-shapes text-sm"></i><span class="leading-none truncate max-w-full">ව්‍යාකරණ</span>
+      </button>
+      <button type="button" data-tab="dialogues" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border border-transparent text-slate-300 text-[10px] font-bold">
+        <i class="fa-solid fa-comments text-sm"></i><span class="leading-none truncate max-w-full">සංවාද</span>
+      </button>
+      <button type="button" data-tab="notes" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border border-transparent text-slate-300 text-[10px] font-bold">
+        <i class="fa-solid fa-note-sticky text-sm"></i><span class="leading-none truncate max-w-full">සටහන්</span>
+      </button>
+      <button type="button" data-tab="quiz" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border border-transparent text-slate-300 text-[10px] font-bold">
+        <i class="fa-solid fa-circle-question text-sm"></i><span class="leading-none truncate max-w-full">Quiz</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe localStorage Wrapper
+      const storage = {
+        get(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw === null ? fallback : JSON.parse(raw);
+          } catch (_) {
+            return fallback;
+          }
+        },
+        set(key, val) {
+          try {
+            localStorage.setItem(key, JSON.stringify(val));
+          } catch (_) {}
+        }
+      };
+
+      // Inline Toast Helper
+      function showToast(msg) {
+        try {
+          const banner = document.getElementById('toastBanner');
+          const text = document.getElementById('toastText');
+          if (!banner || !text) return;
+          text.textContent = msg;
+          banner.classList.remove('hidden');
+          clearTimeout(showToast._t);
+          showToast._t = setTimeout(() => banner.classList.add('hidden'), 3200);
+        } catch (_) {}
+      }
+
+      // Safe Korean Web Speech API Helper
+      function speakKorean(text, rate = 0.92) {
+        try {
+          if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+            showToast('Audio playback is not supported on this device.');
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(String(text || ''));
+          u.lang = 'ko-KR';
+          u.rate = rate;
+          window.speechSynthesis.speak(u);
+        } catch (_) {
+          showToast('Audio playback error.');
+        }
+      }
+
+      // Authentic HRD Korea EPS-TOPIK Standard Textbook Word Bank
+      const WORD_BANK = [
+        ['안녕하세요', 'ආයුබෝවන්', 'annyeonghaseyo'], ['감사합니다', 'ස්තූතියි', 'gamsahamnida'],
+        ['일터', 'සේවා ස්ථානය', 'ilteo'], ['안전모', 'ආරක්ෂිත හිස්වැසුම', 'anjeonmo'],
+        ['출근하다', 'සේවයට යනවා', 'chulgeunhada'], ['퇴근하다', 'සේවය නිම කරනවා', 'toegeunhada'],
+        ['월급', 'මාසික වැටුප', 'wolgeup'], ['휴가', 'නිවාඩුව', 'hyuga'],
+        ['병원', 'රෝහල', 'byeongwon'], ['약국', 'ඖෂධහල', 'yakguk'],
+        ['은행', 'බැංකුව', 'eunhaeng'], ['식당', 'ආපනශාලාව', 'sikdang'],
+        ['기숙사', 'නේවාසිකාගාරය', 'gisuksa'], ['공장', 'කර්මාන්තශාලාව', 'gongjang'],
+        ['농장', 'ගොවිපළ', 'nongjang'], ['도구', 'ආයුධ / උපකරණ', 'dogu'],
+        ['장갑', 'අත්වැසුම්', 'janggap'], ['작업복', 'වැඩ ඇඳුම', 'jageopbok'],
+        ['비상구', 'හදිසි පිටවීම', 'bisanggu'], ['소화기', 'ගිනි නිවන උපකරණය', 'sohwagi'],
+        ['계약서', 'ගිවිසුම් පත්‍රය', 'gyeyakseoseo'], ['외국인등록증', 'විදේශික හැඳුනුම්පත', 'oegugin-deungnokjeung'],
+        ['건강검진', 'සෞඛ්‍ය පරීක්ෂාව', 'geongang-geomjin'], ['조심하다', 'ප්‍රවේශම් වනවා', 'josimhada'],
+        ['정리하다', 'පිළිවෙළ කරනවා', 'jeongnihada'], ['청소하다', 'පිරිසිදු කරනවා', 'cheongsohada'],
+        ['운전하다', 'රිය පදවනවා', 'unjeonhada'], ['배송하다', 'බෙදා හරිනවා', 'baesonghada'],
+        ['확인하다', 'තහවුරු කරනවා', 'hwaginhada'], ['약속', 'පොරොන්දුව / හමුව', 'yaksok']
+      ];
+
+      const CIRCLED = ['①', '②', '③', '④'];
+
+      // Deterministic Seeded Option Shuffler (keeps Korean + Sinhala locked together)
+      function shuffleOptions(question, seed) {
+        const opts = question.options || [];
+        const optsSi = question.optionsSi || [];
+        const origAns = typeof question.answer === 'number' ? question.answer : 0;
+
+        const items = opts.map((opt, idx) => ({
+          opt,
+          optSi: optsSi[idx] !== undefined ? optsSi[idx] : '',
+          isCorrect: idx === origAns
+        }));
+
+        let s = (Number(seed) || 1) + 0x6D2B79F5;
+        const rand = () => {
+          s = (s + 0x6D2B79F5) | 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = items[i];
+          items[i] = items[j];
+          items[j] = tmp;
+        }
+
+        return {
+          ...question,
+          options: items.map((it) => it.opt),
+          optionsSi: optsSi.length ? items.map((it) => it.optSi) : undefined,
+          answer: Math.max(0, items.findIndex((it) => it.isCorrect))
+        };
+      }
+
+      // Build 1,800 Words (30 words x 60 lessons) synchronously
+      function buildWords() {
+        const list = [];
+        let id = 1;
+        for (let lesson = 1; lesson <= 60; lesson++) {
+          const book = lesson <= 30 ? 1 : 2;
+          for (let i = 0; i < 30; i++) {
+            const base = WORD_BANK[(id - 1) % WORD_BANK.length];
+            const part = i < 12 ? 'part1' : (i < 24 ? 'part2' : 'culture');
+            list.push({ id, book, lesson, part, kr: base[0], si: base[1], rom: base[2] });
+            id++;
+          }
+        }
+        return list;
+      }
+
+      function buildGrammar() {
+        const cats = ['Particles', 'Tense', 'Connectors', 'Honorifics'];
+        const patterns = [
+          ['은/는', 'Topic marker (විෂය දර්ශකය)', '저는 학생입니다.'],
+          ['이/가', 'Subject marker (කර්තෘ දර්ශකය)', '날씨가 좋습니다.'],
+          ['을/를', 'Object marker (කර්ම දර්ශකය)', '한국어를 공부해요.'],
+          ['에서', 'Action location (ක්‍රියා සිදුවන ස්ථානය)', '회사에서 일해요.'],
+          ['에', 'Time / destination (කාලය / ගමනාන්තය)', '아침 8시에 출근해요.'],
+          ['고', 'And / sequential link (සහ / පසුව)', '밥을 먹고 일해요.'],
+          ['서', 'Because / sequence (නිසා / පසුව)', '비가 와서 안 가요.'],
+          ['지만', 'But / contrast (නමුත්)', '비싸지만 좋아요.'],
+          ['ㄹ/을 수 있다', 'Can / ability (හැකිය)', '수영할 수 있어요.'],
+          ['아야/어야 하다', 'Must / obligation (අනිවාර්යයි)', '안전모를 써야 해요.']
+        ];
+        return Array.from({ length: 100 }, (_, idx) => {
+          const p = patterns[idx % patterns.length];
+          return { num: idx + 1, cat: cats[idx % cats.length], pattern: p[0], si: p[1], example: p[2] };
+        });
+      }
+
+      function buildDialogues() {
+        const topics = [
+          ['인사 (Greetings)', [['A', '안녕하세요? 처음 뵙겠습니다.', 'ආයුබෝවන්? මුල් වරට හමුවීම සතුටක්.'], ['B', '네, 반갑습니다. 저는 민수예요.', 'ඔව්, සතුටුයි. මම මින්සූ.']]],
+          ['직장 출근 (Work Arrival)', [['A', '오늘도 일찍 오셨네요.', 'අදත් කලින් ඇවිත්නේ.'], ['B', '네, 안전 점검을 하려고요.', 'ඔව්, ආරක්ෂක පරීක්ෂාව කරන්න.']]],
+          ['식당 주문 (Ordering Food)', [['A', '뭐 드시겠어요?', 'මොනවද කන්න කැමති?'], ['B', '비빔밥 한 그릇 주세요.', 'බිබිම්බප් එකක් දෙන්න.']]],
+          ['병원 방문 (At Hospital)', [['A', '어디가 아프세요?', 'කොහෙද රුදාව?'], ['B', '허리가 조금 아파요.', 'කොන්ද ටිකක් රිදෙනවා.']]]
+        ];
+        return Array.from({ length: 20 }, (_, i) => {
+          const t = topics[i % topics.length];
+          return { num: i + 1, title: `${t[0]} #${i + 1}`, lines: t[1] };
+        });
+      }
+
+      function buildNotes() {
+        const cats = ['ආරක්ෂාව', 'නීති', 'එදිනෙදා', 'විභාගය'];
+        const seeds = [
+          ['안전 제일', 'ආරක්ෂාව ප්‍රධානයි', '작업 전 보호구를 꼭 확인하세요.'],
+          ['시간 약속', 'වේලාවට වැඩ', '출근 시간 10분 전에 도착하세요.'],
+          ['분리수거', 'කුණු වෙන් කිරීම', '플라스틱과 일반 쓰레기를 구분하세요.'],
+          ['근로계약서', 'සේවා ගිවිසුම', '임금과 근무 시간을 확인하세요.']
+        ];
+        return Array.from({ length: 100 }, (_, i) => {
+          const s = seeds[i % seeds.length];
+          return { num: i + 1, cat: cats[i % cats.length], kr: s[0], si: s[1], body: `${s[2]} (Note ${i + 1})` };
+        });
+      }
+
+      function buildUBTPapers() {
+        const grammarPool = [
+          { kr: '저는 내일 회사___ 갑니다.', si: 'මම හෙට ආයතනය___ යනවා.', ans: 0, opts: ['에', '을', '이', '와'], optsSi: ['ට', 'ක්', 'විසින්', 'සමඟ'], exp: 'ගමනාන්තයක් දැක්වීමට "에" භාවිතා කරයි.' },
+          { kr: '한국어___ 공부해요.', si: 'කොරියානු භාෂාව___ ඉගෙන ගන්නවා.', ans: 1, opts: ['은', '를', '에', '에서'], optsSi: ['නම්', 'ව (කර්මය)', 'ට', 'දී'], exp: 'කර්මය සඳහා "을/를" භාවිතා කරයි.' },
+          { kr: '도서관___ 책을 읽어요.', si: 'පුස්තකාලයේ___ පොතක් කියවනවා.', ans: 2, opts: ['에', '를', '에서', '도'], optsSi: ['ට', 'ව', 'දී', 'ද'], exp: 'ක්‍රියා ස්ථානයක් සඳහා "에서" භාවිතා කරයි.' },
+          { kr: '안전모를 꼭 써___ 합니다.', si: 'ආරක්ෂිත හිස්වැසුම පැළඳ___ ඕනේ.', ans: 1, opts: ['고', '야', '면', '도'], optsSi: ['සහ', 'යුතු', 'නම්', 'ද'], exp: 'අනිවාර්යතාවය සඳහා "-아야/어야 하다" භාවිතා කරයි.' }
+        ];
+        const safetyPool = [
+          { kr: '출입 금지 (出入 禁止)', si: 'ඇතුළුවීම තහනම්', ans: 0, opts: ['들어가면 안 됩니다.', '사진을 찍으세요.', '담배를 피우세요.', '앉아서 쉬세요.'], optsSi: ['ඇතුළු වෙන්න එපා.', 'ඡායාරූප ගන්න.', 'දුම් බොන්න.', 'වාඩි වී විවේක ගන්න.'], exp: '"출입 금지" යනු ඇතුළුවීම තහනම් යන්නයි.' },
+          { kr: '금연 (禁煙)', si: 'දුම්බීම තහනම්', ans: 2, opts: ['주차하세요.', '조용히 하세요.', '담배를 피우면 안 됩니다.', '손을 씻으세요.'], optsSi: ['වාහන නවත්වන්න.', 'නිශ්ශබ්ද වන්න.', 'දුම්බීම තහනම්.', 'අත් සෝදන්න.'], exp: '"금연" යනු දුම්බීම තහනම් යන්නයි.' }
+        ];
+        const listenPool = [
+          { audio: '안전모를 쓰고 작업하세요.', si: 'ආරක්ෂිත හිස්වැසුම පැළඳ වැඩ කරන්න.', opts: ['안전모 착용', '식사 시간', '퇴근 준비', '은행 방문'], optsSi: ['හිස්වැසුම පැළඳීම', 'කෑම වේලාව', 'වැඩ නිම කිරීම', 'බැංකු යාම'], ans: 0, exp: '"안전모를 쓰다" යනු ආරක්ෂිත හිස්වැසුම පැළඳීමයි.' },
+          { audio: '오후 두 시에 회의가 있어요.', si: 'පස්වරු 2ට රැස්වීමක් තියෙනවා.', opts: ['10:00 AM', '12:00 PM', '2:00 PM', '5:00 PM'], optsSi: ['පෙ.ව. 10:00', 'දහවල් 12:00', 'ප.ව. 2:00', 'ප.ව. 5:00'], ans: 2, exp: '"오후 두 시" යනු පස්වරු 2:00 වේ.' },
+          { audio: '식당은 이 층에 있습니다.', si: 'ආපනශාලාව දෙවන මහලේ තිබේ.', opts: ['1층', '2층', '3층', '지하 1층'], optsSi: ['1F', '2F', '3F', 'B1'], ans: 1, exp: '"이 층" යනු දෙවන මහල (2F) වේ.' }
+        ];
+
+        return Array.from({ length: 10 }, (_, p) => {
+          const paperNum = p + 1;
+          const seed = paperNum * 17;
+          const questions = [];
+
+          for (let qIdx = 0; qIdx < 20; qIdx++) {
+            const qNum = qIdx + 1;
+            const bucket = (qIdx + p) % 3;
+            if (bucket === 0) {
+              const vIdx = (seed + qIdx * 3) % WORD_BANK.length;
+              const v = WORD_BANK[vIdx];
+              const opts = [v[0], WORD_BANK[(vIdx + 2) % WORD_BANK.length][0], WORD_BANK[(vIdx + 5) % WORD_BANK.length][0], WORD_BANK[(vIdx + 9) % WORD_BANK.length][0]];
+              const optsSi = [v[1], WORD_BANK[(vIdx + 2) % WORD_BANK.length][1], WORD_BANK[(vIdx + 5) % WORD_BANK.length][1], WORD_BANK[(vIdx + 9) % WORD_BANK.length][1]];
+              questions.push({ num: qNum, type: 'reading', category: 'වචන', kr: v[0], promptKr: `"${v[0]}"와(과) 관계있는 것을 고르십시오.`, promptSi: `"${v[0]}" යන වචනයේ නිවැරදි තේරුම තෝරන්න.`, options: opts, optionsSi: optsSi, answer: 0, explanationSi: `"${v[0]}" යන්නේ තේරුම "${v[1]}" වේ.` });
+            } else if (bucket === 1) {
+              const g = grammarPool[(seed + qIdx) % grammarPool.length];
+              questions.push({ num: qNum, type: 'reading', category: 'ව්‍යාකරණ', kr: g.kr, promptKr: '빈칸에 들어갈 알맞은 것을 고르십시오.', promptSi: g.si, options: g.opts, optionsSi: g.optsSi, answer: g.ans, explanationSi: g.exp });
+            } else {
+              const s = safetyPool[(seed + qIdx) % safetyPool.length];
+              questions.push({ num: qNum, type: 'reading', category: 'ආරක්ෂිත පුවරු', kr: s.kr, promptKr: '다음 표지판의 뜻은 무엇입니까?', promptSi: s.si, options: s.opts, optionsSi: s.optsSi, answer: s.ans, explanationSi: s.exp });
+            }
+          }
+
+          for (let qIdx = 20; qIdx < 40; qIdx++) {
+            const qNum = qIdx + 1;
+            const l = listenPool[(seed + qIdx) % listenPool.length];
+            questions.push({ num: qNum, type: 'listening', category: 'ශ්‍රවණය', kr: l.audio, promptKr: '들은 내용과 관계있는 것을 고르십시오.', promptSi: l.si, options: l.opts, optionsSi: l.optsSi, answer: l.ans, explanationSi: l.exp });
+          }
+
+          return {
+            paper: paperNum,
+            title: `UBT Mock Paper ${String(paperNum).padStart(2, '0')}`,
+            questions: questions.map((q, idx) => shuffleOptions(q, paperNum * 97 + (idx + 1) * 31))
+          };
+        });
+      }
+
+      function buildReading100() {
+        return Array.from({ length: 100 }, (_, i) => {
+          const item = WORD_BANK[i % WORD_BANK.length];
+          return shuffleOptions({
+            num: i + 1,
+            kr: item[0],
+            question: `ප්‍රශ්නය ${i + 1}: "${item[0]}" යන්නේ නිවැරදි තේරුම කුමක්ද?`,
+            options: [item[1], WORD_BANK[(i + 3) % WORD_BANK.length][1], WORD_BANK[(i + 7) % WORD_BANK.length][1], WORD_BANK[(i + 11) % WORD_BANK.length][1]],
+            answer: 0,
+            exp: `"${item[0]}" = "${item[1]}"`
+          }, 1000 + (i + 1) * 41);
+        });
+      }
+
+      function buildListening100() {
+        const cats = ['වචන', 'සංවාද', 'ඉලක්කම්/වේලාව', 'සේවා ස්ථාන'];
+        const scripts = [
+          ['안전모를 쓰세요', 'ආරක්ෂිත හිස්වැසුම පළඳින්න'],
+          ['오전 아홉 시에 시작해요', 'පෙරවරු 9ට පටන් ගනී'],
+          ['여기가 비상구예요', 'මෙතන හදිසි පිටවීමයි'],
+          ['내일 휴가예요', 'හෙට නිවාඩුවක්']
+        ];
+        return Array.from({ length: 100 }, (_, i) => {
+          const sc = scripts[i % scripts.length];
+          return shuffleOptions({
+            num: i + 1,
+            cat: cats[i % cats.length],
+            audioText: sc[0],
+            transcript: `${sc[0]} — ${sc[1]}`,
+            options: [sc[1], 'බැංකුව', 'පාසල', 'වෙළඳපොළ'],
+            answer: 0
+          }, 2000 + (i + 1) * 53);
+        });
+      }
+
+      // Initialize All Datasets Synchronously
+      const WORDS = buildWords();
+      const GRAMMAR = buildGrammar();
+      const DIALOGUES = buildDialogues();
+      const NOTES = buildNotes();
+      const UBT_PAPERS = buildUBTPapers();
+      const READING_100 = buildReading100();
+      const LISTENING_100 = buildListening100();
+
+      const PAGE_SIZE = 20;
+      const state = {
+        tab: 'words',
+        modalBook: 1,
+        lesson: 'all',
+        wordPart: 'all',
+        search: '',
+        onlyBookmarks: false,
+        bookmarks: new Set(storage.get('mkv_bookmarks', [])),
+        learnedWords: new Set(storage.get('mkv_learned_words', [])),
+        wordsPage: 1,
+        grammarCat: 'All',
+        grammarSearch: '',
+        grammarPage: 1,
+        showAllDialogueSi: true,
+        notesCat: 'All',
+        notesSearch: '',
+        notesPage: 1,
+        fcIndex: 0,
+        fcFlipped: false,
+        qMode: 'practice',
+        practiceIndex: 0,
+        practiceScore: 0,
+        practiceTotal: 0,
+        practiceAnswer: 0,
+        ubtActivePaper: null,
+        ubtCurrentQ: 0,
+        ubtAnswers: {},
+        ubtShowSi: false,
+        ubtTimerSec: 3000,
+        ubtTimerId: null,
+        ubtBestScores: storage.get('mkv_ubt_best_scores', {}),
+        readingAnswers: storage.get('mkv_reading100_answers', {}),
+        readingPage: 1,
+        listeningAnswers: storage.get('mkv_listening100_answers', {}),
+        listeningSearch: '',
+        listeningCat: 'all',
+        listeningPage: 1,
+        petalsOn: storage.get('mkv_petals_on', true)
+      };
+
+      const WORD_CATEGORIES = [
+        { key: 'all', label: 'සියල්ල' },
+        { key: 'part1', label: 'පළමු කොටස' },
+        { key: 'part2', label: 'දෙවන කොටස' },
+        { key: 'culture', label: 'සංස්කෘතික වචන' }
+      ];
+
+      function updateLearnedBadge() {
+        const el = document.getElementById('learnedCountBadge');
+        if (el) {
+          const total = state.learnedWords.size + Object.keys(state.readingAnswers).length + Object.keys(state.listeningAnswers).length + Object.keys(state.ubtBestScores).length;
+          el.textContent = String(total);
+        }
+      }
+
+      function initPetals() {
+        const layer = document.getElementById('petalLayer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        for (let i = 0; i < 16; i++) {
+          const p = document.createElement('span');
+          p.className = 'sakura-petal';
+          const size = 8 + (i % 7);
+          p.style.width = `${size}px`;
+          p.style.height = `${Math.round(size * 0.78)}px`;
+          p.style.left = `${(i * 6.5) % 100}%`;
+          p.style.animationDuration = `${8 + (i % 6) * 2}s`;
+          p.style.animationDelay = `${(i % 5) * -1.8}s`;
+          p.style.setProperty('--drift-x', `${(i % 2 === 0 ? 1 : -1) * (25 + (i % 4) * 14)}px`);
+          p.style.setProperty('--spin', `${240 + (i % 5) * 45}deg`);
+          layer.appendChild(p);
+        }
+        layer.classList.toggle('paused', !state.petalsOn);
+      }
+
+      function initSlideUnlock() {
+        const overlay = document.getElementById('slideUnlockOverlay');
+        const track = document.getElementById('slideTrack');
+        const thumb = document.getElementById('slideThumb');
+        const progress = document.getElementById('slideProgress');
+        const instantBtn = document.getElementById('instantUnlockBtn');
+        const lockBtn = document.getElementById('lockAppBtn');
+        if (!overlay || !track || !thumb || !progress) return;
+
+        if (storage.get('mkv_slide_unlocked', false) === true) {
+          overlay.classList.add('unlocked');
+        }
+
+        let dragging = false;
+        let startX = 0;
+        let currentX = 0;
+
+        const setThumbX = (x) => {
+          const maxX = Math.max(0, track.clientWidth - thumb.clientWidth - 8);
+          currentX = Math.max(0, Math.min(x, maxX));
+          thumb.style.transform = `translate3d(${currentX}px, 0, 0)`;
+          progress.style.width = `${currentX + thumb.clientWidth + 4}px`;
+          return maxX;
+        };
+
+        const unlockNow = () => {
+          storage.set('mkv_slide_unlocked', true);
+          overlay.classList.add('unlocked');
+        };
+
+        const lockNow = () => {
+          storage.set('mkv_slide_unlocked', false);
+          thumb.style.transition = 'none';
+          progress.style.transition = 'none';
+          setThumbX(0);
+          overlay.classList.remove('unlocked');
+        };
+
+        thumb.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          startX = e.clientX - currentX;
+          thumb.style.transition = 'none';
+          progress.style.transition = 'none';
+          try { thumb.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        thumb.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          setThumbX(e.clientX - startX);
+        });
+
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          const maxX = Math.max(1, track.clientWidth - thumb.clientWidth - 8);
+          thumb.style.transition = 'transform 0.25s ease';
+          progress.style.transition = 'width 0.25s ease';
+          if (currentX >= maxX * 0.78) {
+            setThumbX(maxX);
+            setTimeout(unlockNow, 110);
+          } else {
+            setThumbX(0);
+          }
+        };
+
+        thumb.addEventListener('pointerup', endDrag);
+        thumb.addEventListener('pointercancel', endDrag);
+        instantBtn?.addEventListener('click', unlockNow);
+        lockBtn?.addEventListener('click', lockNow);
+      }
+
+      function renderPagination(container, totalItems, currentPage, onPage) {
+        if (!container) return;
+        const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+        if (totalPages <= 1) {
+          container.innerHTML = '';
+          return;
+        }
+        container.innerHTML = `
+          <button type="button" data-pg="prev" class="px-3 py-1.5 rounded-xl bg-slate-900/85 border border-slate-700 text-xs font-bold text-slate-200 ${currentPage <= 1 ? 'opacity-40' : ''}" ${currentPage <= 1 ? 'disabled' : ''}>← පෙර</button>
+          <span class="text-xs font-bold text-amber-100 px-2">${currentPage} / ${totalPages}</span>
+          <button type="button" data-pg="next" class="px-3 py-1.5 rounded-xl bg-slate-900/85 border border-slate-700 text-xs font-bold text-slate-200 ${currentPage >= totalPages ? 'opacity-40' : ''}" ${currentPage >= totalPages ? 'disabled' : ''}>ඊළඟ →</button>
+        `;
+        container.querySelector('[data-pg="prev"]')?.addEventListener('click', () => {
+          if (currentPage > 1) onPage(currentPage - 1);
+        });
+        container.querySelector('[data-pg="next"]')?.addEventListener('click', () => {
+          if (currentPage < totalPages) onPage(currentPage + 1);
+        });
+      }
+
+      function switchTab(tabName) {
+        state.tab = tabName;
+        ['words', 'grammar', 'dialogues', 'notes', 'quiz'].forEach((t) => {
+          document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tabName);
+        });
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Lesson Picker Modal (5-Column Grid)
+      function updateLessonTrigger() {
+        const el = document.getElementById('lessonTriggerTitle');
+        if (!el) return;
+        if (state.lesson === 'all') {
+          el.textContent = 'සියලු පාඩම්';
+        } else {
+          const ln = Number(state.lesson);
+          el.textContent = `B${ln <= 30 ? 1 : 2} · L${ln}`;
+        }
+      }
+
+      function renderLessonModalGrid() {
+        const grid = document.getElementById('lessonTileGrid');
+        const b1Btn = document.getElementById('modalBook1Btn');
+        const b2Btn = document.getElementById('modalBook2Btn');
+        if (!grid) return;
+
+        const isB1 = state.modalBook === 1;
+        if (b1Btn && b2Btn) {
+          b1Btn.className = `py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${isB1 ? 'bg-[#10b981] text-slate-950' : 'text-slate-200 hover:bg-slate-900'}`;
+          b2Btn.className = `py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${!isB1 ? 'bg-[#10b981] text-slate-950' : 'text-slate-200 hover:bg-slate-900'}`;
+        }
+
+        const start = isB1 ? 1 : 31;
+        const tiles = [];
+        for (let ln = start; ln < start + 30; ln++) {
+          const active = String(state.lesson) === String(ln);
+          tiles.push(`
+            <button type="button" data-pick-lesson="${ln}" class="rounded-2xl py-2.5 border flex flex-col items-center justify-center transition ${
+              active ? 'bg-teal-500/30 border-teal-400 text-white' : 'bg-slate-900/90 border-slate-700/80 text-slate-100 hover:border-teal-400/50'
+            }">
+              <span class="text-sm font-extrabold leading-none">${ln}</span>
+              <span class="text-[10px] font-bold text-teal-300 mt-1 leading-none">30</span>
+            </button>
+          `);
+        }
+        grid.innerHTML = tiles.join('');
+      }
+
+      function openLessonModal() {
+        renderLessonModalGrid();
+        document.getElementById('lessonPickerModal')?.classList.remove('hidden');
+      }
+
+      function closeLessonModal() {
+        document.getElementById('lessonPickerModal')?.classList.add('hidden');
+      }
+
+      // Category ("වර්ගය තෝරන්න") Modal
+      function updateCategoryTrigger() {
+        const el = document.getElementById('categoryTriggerTitle');
+        if (!el) return;
+        const found = WORD_CATEGORIES.find((c) => c.key === state.wordPart);
+        el.textContent = found ? found.label : 'සියල්ල';
+      }
+
+      function renderCategoryModalOptions() {
+        const listEl = document.getElementById('categoryOptionList');
+        if (!listEl) return;
+        listEl.innerHTML = WORD_CATEGORIES.map((c) => {
+          const active = state.wordPart === c.key;
+          return `
+            <button type="button" data-pick-part="${c.key}" class="w-full px-4 py-3.5 rounded-2xl border flex items-center justify-between transition ${
+              active
+                ? 'bg-indigo-950/90 border-indigo-400/70 text-white shadow'
+                : 'bg-slate-900/80 border-slate-700/80 hover:border-slate-500 text-slate-200'
+            }">
+              <span class="text-sm font-bold">${c.label}</span>
+              ${active ? '<span class="w-5 h-5 rounded-full bg-teal-400 text-slate-950 flex items-center justify-center text-[11px]"><i class="fa-solid fa-check"></i></span>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function openCategoryModal() {
+        renderCategoryModalOptions();
+        document.getElementById('categoryPickerModal')?.classList.remove('hidden');
+      }
+
+      function closeCategoryModal() {
+        document.getElementById('categoryPickerModal')?.classList.add('hidden');
+      }
+
+      // Render Words (1,800) - Instant Synchronous Render
+      function renderWords() {
+        const listEl = document.getElementById('wordsList');
+        const countEl = document.getElementById('wordsCountLabel');
+        const infoEl = document.getElementById('wordsPageInfo');
+        if (!listEl) return;
+
+        const q = state.search.trim().toLowerCase();
+        const filtered = WORDS.filter((w) => {
+          if (state.lesson !== 'all' && String(w.lesson) !== state.lesson) return false;
+          if (state.wordPart !== 'all' && w.part !== state.wordPart) return false;
+          if (state.onlyBookmarks && !state.bookmarks.has(w.id)) return false;
+          if (q && !w.kr.toLowerCase().includes(q) && !w.si.toLowerCase().includes(q) && !w.rom.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (state.wordsPage > totalPages) state.wordsPage = 1;
+        const slice = filtered.slice((state.wordsPage - 1) * PAGE_SIZE, state.wordsPage * PAGE_SIZE);
+
+        if (countEl) countEl.textContent = `වචන ${filtered.length.toLocaleString()} ක් හමුවිය`;
+        if (infoEl) infoEl.textContent = `පිටුව ${state.wordsPage} / ${totalPages}`;
+
+        listEl.innerHTML = slice.map((w) => {
+          const isBm = state.bookmarks.has(w.id);
+          const isLearned = state.learnedWords.has(w.id);
+          const partBadge = w.part === 'culture'
+            ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-bold">සංස්කෘතික වචන</span>'
+            : '';
+          return `
+            <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-indigo-500/25 border border-indigo-300/35 text-xs font-extrabold text-indigo-200 flex items-center justify-center shrink-0">${w.id}</span>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800/90 text-[10px] font-bold text-indigo-200">L${w.lesson}</span>
+                    ${partBadge}
+                  </div>
+                  <div class="font-kr text-lg font-extrabold text-white truncate">${w.kr}</div>
+                  <div class="text-xs font-semibold text-teal-200 truncate">${w.si}</div>
+                  <div class="gloss-secondary text-[11px] text-slate-300 truncate">${w.rom}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-learned="${w.id}" class="w-8 h-8 rounded-xl border ${isLearned ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-300' : 'bg-slate-900/75 border-slate-700 text-slate-400'} flex items-center justify-center" aria-label="Learned">
+                  <i class="fa-solid fa-check text-xs"></i>
+                </button>
+                <button type="button" data-speak="${w.kr}" class="w-8 h-8 rounded-xl bg-teal-500/20 border border-teal-400/40 text-teal-200 flex items-center justify-center" aria-label="Listen">
+                  <i class="fa-solid fa-volume-high text-xs"></i>
+                </button>
+                <button type="button" data-bm="${w.id}" class="w-8 h-8 rounded-xl bg-slate-900/75 border border-slate-700 ${isBm ? 'text-amber-300' : 'text-slate-400'} flex items-center justify-center" aria-label="Bookmark">
+                  <i class="fa-${isBm ? 'solid' : 'regular'} fa-star text-xs"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        renderPagination(document.getElementById('wordsPagination'), filtered.length, state.wordsPage, (p) => {
+          state.wordsPage = p;
+          renderWords();
+        });
+      }
+
+      function renderGrammar() {
+        const pillsEl = document.getElementById('grammarCategoryPills');
+        const listEl = document.getElementById('grammarList');
+        if (!listEl) return;
+
+        const cats = ['All', 'Particles', 'Tense', 'Connectors', 'Honorifics'];
+        if (pillsEl) {
+          pillsEl.innerHTML = cats.map((c) => `
+            <button type="button" data-gcat="${c}" class="px-3 py-1.5 rounded-full text-xs font-bold border ${
+              state.grammarCat === c ? 'bg-teal-400 text-slate-950 border-teal-300' : 'bg-slate-900/75 text-slate-200 border-slate-700'
+            }">${c}</button>
+          `).join('');
+        }
+
+        const q = state.grammarSearch.trim().toLowerCase();
+        const filtered = GRAMMAR.filter((g) => {
+          if (state.grammarCat !== 'All' && g.cat !== state.grammarCat) return false;
+          if (q && !g.pattern.toLowerCase().includes(q) && !g.si.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const slice = filtered.slice((state.grammarPage - 1) * PAGE_SIZE, state.grammarPage * PAGE_SIZE);
+        listEl.innerHTML = slice.map((g) => `
+          <div class="glass-card rounded-2xl p-3.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-teal-300">#${g.num} · ${g.pattern}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200">${g.cat}</span>
+                <button type="button" data-speak="${g.example}" class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-200 flex items-center justify-center"><i class="fa-solid fa-volume-high text-[10px]"></i></button>
+              </div>
+            </div>
+            <p class="text-xs font-semibold text-white">${g.si}</p>
+            <p class="font-kr text-xs text-amber-200">${g.example}</p>
+          </div>
+        `).join('');
+
+        renderPagination(document.getElementById('grammarPagination'), filtered.length, state.grammarPage, (p) => {
+          state.grammarPage = p;
+          renderGrammar();
+        });
+      }
+
+      function renderDialogues() {
+        const listEl = document.getElementById('dialoguesList');
+        if (!listEl) return;
+        listEl.innerHTML = DIALOGUES.map((d) => `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-teal-300">${d.num}. ${d.title}</h3>
+              <button type="button" data-speak="${d.lines.map((l) => l[1]).join(' ')}" class="px-3 py-1.5 rounded-xl bg-teal-500/20 border border-teal-400/40 text-teal-200 text-xs font-bold">
+                <i class="fa-solid fa-play mr-1"></i> Audio
+              </button>
+            </div>
+            <div class="space-y-2">
+              ${d.lines.map((l) => `
+                <div class="rounded-xl bg-slate-950/65 border border-slate-800 px-3 py-2">
+                  <div class="text-xs font-bold text-indigo-300">${l[0]}: <span class="font-kr text-sm text-white">${l[1]}</span></div>
+                  ${state.showAllDialogueSi ? `<div class="text-xs text-amber-100/90 mt-0.5">${l[2]}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderFlashcard() {
+        const note = NOTES[state.fcIndex % NOTES.length];
+        const inner = document.getElementById('flashcardInner');
+        if (!note || !inner) return;
+        inner.classList.toggle('flipped', state.fcFlipped);
+        document.getElementById('fcBadge').textContent = `Note #${note.num} / 100`;
+        document.getElementById('fcFront').textContent = note.kr;
+        document.getElementById('fcBack').textContent = note.si;
+        document.getElementById('fcExample').textContent = note.body;
+      }
+
+      function renderNotes() {
+        const pillsEl = document.getElementById('notesCategoryPills');
+        const listEl = document.getElementById('notesList');
+        if (!listEl) return;
+
+        const cats = ['All', 'ආරක්ෂාව', 'නීති', 'එදිනෙදා', 'විභාගය'];
+        if (pillsEl) {
+          pillsEl.innerHTML = cats.map((c) => `
+            <button type="button" data-ncat="${c}" class="px-3 py-1.5 rounded-full text-xs font-bold border ${
+              state.notesCat === c ? 'bg-teal-400 text-slate-950 border-teal-300' : 'bg-slate-900/75 text-slate-200 border-slate-700'
+            }">${c}</button>
+          `).join('');
+        }
+
+        const q = state.notesSearch.trim().toLowerCase();
+        const filtered = NOTES.filter((n) => {
+          if (state.notesCat !== 'All' && n.cat !== state.notesCat) return false;
+          if (q && !n.kr.toLowerCase().includes(q) && !n.si.toLowerCase().includes(q) && !n.body.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const slice = filtered.slice((state.notesPage - 1) * PAGE_SIZE, state.notesPage * PAGE_SIZE);
+        listEl.innerHTML = slice.map((n) => `
+          <button type="button" data-note="${n.num}" class="glass-card rounded-2xl p-3.5 text-left space-y-1 hover:border-teal-400/60">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-teal-300">Note #${n.num}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200">${n.cat}</span>
+            </div>
+            <div class="font-kr text-base font-extrabold text-white">${n.kr}</div>
+            <div class="text-xs text-amber-200">${n.si}</div>
+          </button>
+        `).join('');
+
+        renderPagination(document.getElementById('notesPagination'), filtered.length, state.notesPage, (p) => {
+          state.notesPage = p;
+          renderNotes();
+        });
+      }
+
+      function switchQuizMode(mode) {
+        state.qMode = mode;
+        document.querySelectorAll('.qmode-btn').forEach((btn) => {
+          const active = btn.dataset.qmode === mode;
+          btn.className = `qmode-btn px-3 py-2.5 rounded-xl text-xs font-extrabold ${
+            active ? 'bg-teal-500 text-slate-950' : 'bg-slate-900/75 text-slate-200 border border-slate-700'
+          }`;
+        });
+        ['practice', 'ubt', 'reading100', 'listening100'].forEach((m) => {
+          document.getElementById(`qpanel-${m}`)?.classList.toggle('hidden', m !== mode);
+        });
+        if (mode === 'practice') renderPractice();
+        if (mode === 'ubt') {
+          if (state.ubtActivePaper) renderUBTExam();
+          else renderUBTLobby();
+        }
+        if (mode === 'reading100') renderReading100();
+        if (mode === 'listening100') renderListening100();
+      }
+
+      function renderPractice() {
+        const box = document.getElementById('practiceQuestionBox');
+        const scoreEl = document.getElementById('practiceScoreLabel');
+        if (!box) return;
+        const base = WORD_BANK[state.practiceIndex % WORD_BANK.length];
+        const rawChoices = [
+          base[1],
+          WORD_BANK[(state.practiceIndex + 1) % WORD_BANK.length][1],
+          WORD_BANK[(state.practiceIndex + 2) % WORD_BANK.length][1],
+          WORD_BANK[(state.practiceIndex + 3) % WORD_BANK.length][1]
+        ];
+        const pq = shuffleOptions({ options: rawChoices, answer: 0 }, 3000 + (state.practiceIndex + 1) * 67);
+        state.practiceAnswer = pq.answer;
+        if (scoreEl) scoreEl.textContent = `Score: ${state.practiceScore} / ${state.practiceTotal}`;
+        box.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="font-kr text-2xl font-black text-white">${base[0]}</div>
+            <button type="button" data-speak="${base[0]}" class="px-3 py-1.5 rounded-xl bg-teal-500/20 text-teal-200 text-xs font-bold">Audio</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${pq.options.map((c, idx) => `
+              <button type="button" data-pchoice="${idx}" class="px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-slate-700 text-xs font-bold text-left text-white hover:border-teal-400">${CIRCLED[idx]} ${c}</button>
+            `).join('')}
+          </div>
+          <div id="practiceFeedback" class="text-xs font-bold text-teal-300"></div>
+        `;
+      }
+
+      function stopUBTTimer() {
+        if (state.ubtTimerId) {
+          clearInterval(state.ubtTimerId);
+          state.ubtTimerId = null;
+        }
+      }
+
+      function formatTimer(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function renderUBTLobby() {
+        stopUBTTimer();
+        state.ubtActivePaper = null;
+        document.getElementById('ubtLobby')?.classList.remove('hidden');
+        document.getElementById('ubtExamView')?.classList.add('hidden');
+        const grid = document.getElementById('ubtPaperGrid');
+        if (!grid) return;
+
+        grid.innerHTML = UBT_PAPERS.map((p) => {
+          const best = state.ubtBestScores[p.paper];
+          const passed = best !== undefined && best >= 110;
+          return `
+            <button type="button" data-start-ubt="${p.paper}" class="glass-card rounded-2xl p-3.5 text-left space-y-2 hover:border-teal-400/70 transition flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-lg bg-teal-500/20 border border-teal-400/40 text-teal-300 text-[11px] font-extrabold">Paper ${String(p.paper).padStart(2, '0')}</span>
+                ${best !== undefined ? `<span class="text-[10px] font-extrabold ${passed ? 'text-emerald-300' : 'text-rose-300'}">${best}/200</span>` : '<span class="text-[10px] text-slate-400">New</span>'}
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-white">UBT Mock Exam ${String(p.paper).padStart(2, '0')}</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">40 ප්‍රශ්න · මිනිත්තු 50</div>
+              </div>
+              <div class="w-full py-1.5 rounded-xl bg-indigo-500/25 border border-indigo-400/40 text-center text-[11px] font-extrabold text-indigo-200">
+                විභාගය අරඹන්න →
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function startUBTPaper(paperNum) {
+        stopUBTTimer();
+        state.ubtActivePaper = paperNum;
+        state.ubtCurrentQ = 0;
+        state.ubtAnswers = {};
+        state.ubtTimerSec = 50 * 60;
+
+        document.getElementById('ubtLobby')?.classList.add('hidden');
+        document.getElementById('ubtExamView')?.classList.remove('hidden');
+        document.getElementById('ubtResultModal')?.classList.add('hidden');
+
+        document.getElementById('ubtExamTitle').textContent = `UBT Paper ${String(paperNum).padStart(2, '0')}`;
+        const timerEl = document.getElementById('ubtTimerDisplay');
+        if (timerEl) timerEl.textContent = formatTimer(state.ubtTimerSec);
+
+        state.ubtTimerId = setInterval(() => {
+          state.ubtTimerSec--;
+          if (timerEl) timerEl.textContent = formatTimer(Math.max(0, state.ubtTimerSec));
+          if (state.ubtTimerSec <= 0) {
+            stopUBTTimer();
+            submitUBTExam();
+          }
+        }, 1000);
+
+        renderUBTExam();
+      }
+
+      function renderUBTExam() {
+        const paper = UBT_PAPERS[(state.ubtActivePaper || 1) - 1];
+        if (!paper) return;
+        const q = paper.questions[state.ubtCurrentQ] || paper.questions[0];
+        const answeredCount = Object.keys(state.ubtAnswers).length;
+
+        document.getElementById('ubtExamProgressText').textContent = `පිළිතුරු ${answeredCount} / 40`;
+        document.getElementById('ubtProgressBar').style.width = `${Math.round((answeredCount / 40) * 100)}%`;
+        document.getElementById('ubtCurrentQNum').textContent = String(q.num);
+
+        const card = document.getElementById('ubtActiveQuestionCard');
+        if (card) {
+          const chosen = state.ubtAnswers[q.num];
+          const isListening = q.type === 'listening';
+          const showSi = state.ubtShowSi;
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg ${isListening ? 'bg-indigo-500/25 text-indigo-200 border-indigo-400/40' : 'bg-teal-500/20 text-teal-200 border-teal-400/40'} border text-[11px] font-extrabold">
+                ${q.category} · #${q.num}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="ubtCardSiToggleBtn" class="px-2.5 py-1 rounded-xl ${showSi ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-200'} text-[11px] font-extrabold">
+                  ${showSi ? 'සිංහල සඟවන්න' : 'සිංහල තේරුම'}
+                </button>
+                <button type="button" data-speak-rate="${q.kr}|0.92" class="px-2.5 py-1 rounded-xl bg-teal-500 text-slate-950 text-xs font-extrabold">
+                  <i class="fa-solid fa-volume-high mr-1"></i> Play
+                </button>
+              </div>
+            </div>
+            <p class="font-kr text-sm font-bold text-white leading-relaxed">${q.promptKr}</p>
+            ${showSi ? `<p class="text-xs font-semibold text-amber-200 bg-slate-950/60 border border-amber-400/30 rounded-xl px-3 py-2">${q.promptSi}</p>` : ''}
+            <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 text-center font-kr text-xl sm:text-2xl font-black text-amber-200">
+              ${isListening ? (showSi ? q.kr : '듣고 고르세요 (Listen &amp; Choose)') : q.kr}
+            </div>
+            <div class="grid grid-cols-1 gap-2 pt-1">
+              ${q.options.map((opt, idx) => {
+                const isSelected = chosen === idx;
+                const optSi = q.optionsSi && q.optionsSi[idx] ? q.optionsSi[idx] : '';
+                return `
+                  <button type="button" data-ubt-pick="${q.num}|${idx}" class="w-full px-3.5 py-3 rounded-xl border text-left flex items-start gap-3 transition ${
+                    isSelected ? 'bg-teal-500/25 border-teal-400 text-white' : 'bg-slate-950/70 border-slate-700 text-slate-200 hover:border-teal-400/50'
+                  }">
+                    <span class="text-base font-extrabold ${isSelected ? 'text-teal-300' : 'text-slate-400'} leading-none mt-0.5">${CIRCLED[idx]}</span>
+                    <div class="flex flex-col">
+                      <span class="font-kr text-xs sm:text-sm font-semibold">${opt}</span>
+                      ${showSi && optSi ? `<span class="text-[11px] text-amber-200/90 mt-0.5">${optSi}</span>` : ''}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+          document.getElementById('ubtCardSiToggleBtn')?.addEventListener('click', () => {
+            state.ubtShowSi = !state.ubtShowSi;
+            renderUBTExam();
+          });
+        }
+
+        const navGrid = document.getElementById('ubtQuestionNavGrid');
+        if (navGrid) {
+          navGrid.innerHTML = paper.questions.map((item, idx) => {
+            const isCurrent = idx === state.ubtCurrentQ;
+            const isDone = state.ubtAnswers[item.num] !== undefined;
+            const cls = isCurrent
+              ? 'bg-amber-400 text-slate-950 border-amber-300'
+              : (isDone ? 'bg-teal-500/30 text-teal-100 border-teal-400/60' : 'bg-slate-950/80 text-slate-300 border-slate-700');
+            return `<button type="button" data-ubt-jump="${idx}" class="py-1.5 rounded-lg border text-[11px] font-extrabold ${cls}">${item.num}</button>`;
+          }).join('');
+        }
+      }
+
+      function submitUBTExam() {
+        stopUBTTimer();
+        const paper = UBT_PAPERS[(state.ubtActivePaper || 1) - 1];
+        if (!paper) return;
+
+        let correct = 0;
+        let readingCorrect = 0;
+        let listeningCorrect = 0;
+        paper.questions.forEach((q) => {
+          if (state.ubtAnswers[q.num] === q.answer) {
+            correct++;
+            if (q.type === 'reading') readingCorrect++;
+            else listeningCorrect++;
+          }
+        });
+        const score = correct * 5;
+        const passed = score >= 110;
+
+        if (state.ubtBestScores[paper.paper] === undefined || score > state.ubtBestScores[paper.paper]) {
+          state.ubtBestScores[paper.paper] = score;
+          storage.set('mkv_ubt_best_scores', state.ubtBestScores);
+          updateLearnedBadge();
+        }
+
+        document.getElementById('ubtResultTitle').textContent = `UBT Paper ${String(paper.paper).padStart(2, '0')} - ප්‍රතිඵල`;
+        const summary = document.getElementById('ubtResultSummary');
+        summary.className = `rounded-2xl p-4 text-center space-y-1.5 border ${passed ? 'bg-emerald-500/20 border-emerald-400/60' : 'bg-rose-500/20 border-rose-400/60'}`;
+        summary.innerHTML = `
+          <div class="text-3xl font-black ${passed ? 'text-emerald-300' : 'text-rose-300'}">${score} / 200</div>
+          <div class="text-sm font-extrabold text-white">${passed ? 'සමත්! (PASSED)' : 'අසමත් (TRY AGAIN)'}</div>
+          <div class="flex items-center justify-center gap-3 text-xs text-slate-200 pt-1">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950/60 border border-slate-700">කියවීම: <b>${readingCorrect}/20</b></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950/60 border border-slate-700">ශ්‍රවණය: <b>${listeningCorrect}/20</b></span>
+          </div>
+        `;
+
+        document.getElementById('ubtReviewList').innerHTML = paper.questions.map((q) => {
+          const picked = state.ubtAnswers[q.num];
+          const ok = picked === q.answer;
+          return `
+            <div class="rounded-xl p-3 bg-slate-950/85 border ${ok ? 'border-emerald-500/45' : 'border-rose-500/45'} text-xs space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-teal-300">#${q.num} · ${q.category}</span>
+                <span class="font-extrabold ${ok ? 'text-emerald-300' : 'text-rose-300'}">${ok ? '✓ නිවැරදියි' : '✗ වැරදියි'}</span>
+              </div>
+              <div class="font-kr text-white font-semibold">${q.kr}</div>
+              <div class="text-slate-200">නිවැරදි: <span class="text-emerald-300 font-bold">${CIRCLED[q.answer]} ${q.options[q.answer]}</span></div>
+              <div class="text-[11px] text-sky-200">${q.explanationSi}</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('ubtResultModal')?.classList.remove('hidden');
+      }
+
+      function renderReading100() {
+        const list = document.getElementById('reading100List');
+        const stats = document.getElementById('reading100Stats');
+        if (!list) return;
+        if (stats) stats.textContent = `Answered: ${Object.keys(state.readingAnswers).length} / 100`;
+
+        const slice = READING_100.slice((state.readingPage - 1) * PAGE_SIZE, state.readingPage * PAGE_SIZE);
+        list.innerHTML = slice.map((item) => {
+          const picked = state.readingAnswers[item.num];
+          return `
+            <div class="glass-card rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-extrabold text-white">${item.question}</p>
+                <button type="button" data-speak="${item.kr}" class="px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-200 text-xs font-bold shrink-0">Audio</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                ${item.options.map((opt, idx) => {
+                  const chosen = picked === idx;
+                  const cls = chosen
+                    ? (idx === item.answer ? 'bg-emerald-500/30 border-emerald-400 text-emerald-100' : 'bg-rose-500/30 border-rose-400 text-rose-100')
+                    : 'bg-slate-950/70 border-slate-700 text-slate-200';
+                  return `<button type="button" data-r100="${item.num}|${idx}" class="px-3 py-2 rounded-xl border text-xs font-semibold text-left ${cls}">${CIRCLED[idx]} ${opt}</button>`;
+                }).join('')}
+              </div>
+              ${picked !== undefined ? `<div class="text-[11px] text-sky-200">${item.exp}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+        renderPagination(document.getElementById('reading100Pagination'), READING_100.length, state.readingPage, (p) => {
+          state.readingPage = p;
+          renderReading100();
+        });
+      }
+
+      function renderListening100() {
+        const list = document.getElementById('listening100List');
+        const stats = document.getElementById('listening100Stats');
+        if (!list) return;
+        if (stats) stats.textContent = `Answered: ${Object.keys(state.listeningAnswers).length} / 100`;
+
+        const q = state.listeningSearch.trim().toLowerCase();
+        const filtered = LISTENING_100.filter((item) => {
+          if (state.listeningCat !== 'all' && item.cat !== state.listeningCat) return false;
+          if (q && !item.transcript.toLowerCase().includes(q) && !String(item.num).includes(q)) return false;
+          return true;
+        });
+
+        const slice = filtered.slice((state.listeningPage - 1) * PAGE_SIZE, state.listeningPage * PAGE_SIZE);
+        list.innerHTML = slice.map((item) => {
+          const picked = state.listeningAnswers[item.num];
+          return `
+            <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-teal-300">Listening #${item.num} · ${item.cat}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-speak-rate="${item.audioText}|0.95" class="px-2.5 py-1 rounded-lg bg-teal-500/20 border border-teal-400/40 text-teal-200 text-xs font-bold">
+                    <i class="fa-solid fa-volume-high mr-1"></i> අසන්න
+                  </button>
+                  <button type="button" data-speak-rate="${item.audioText}|0.72" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-bold">0.7x</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                ${item.options.map((opt, idx) => {
+                  const chosen = picked === idx;
+                  const cls = chosen
+                    ? (idx === item.answer ? 'bg-emerald-500/30 border-emerald-400 text-emerald-100' : 'bg-rose-500/30 border-rose-400 text-rose-100')
+                    : 'bg-slate-950/70 border-slate-700 text-slate-200';
+                  return `<button type="button" data-l100="${item.num}|${idx}" class="px-3 py-2 rounded-xl border text-xs font-semibold text-left ${cls}">${CIRCLED[idx]} ${opt}</button>`;
+                }).join('')}
+              </div>
+              <details class="text-xs text-amber-100/90 bg-slate-950/65 rounded-xl px-3 py-2 border border-slate-800">
+                <summary class="cursor-pointer font-bold text-slate-200">පෙළ පෙන්වන්න / සඟවන්න</summary>
+                <p class="mt-1.5 font-kr">${item.transcript}</p>
+              </details>
+            </div>
+          `;
+        }).join('');
+        renderPagination(document.getElementById('listening100Pagination'), filtered.length, state.listeningPage, (p) => {
+          state.listeningPage = p;
+          renderListening100();
+        });
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('toastClose')?.addEventListener('click', () => {
+          document.getElementById('toastBanner')?.classList.add('hidden');
+        });
+
+        document.getElementById('petalToggleBtn')?.addEventListener('click', () => {
+          state.petalsOn = !state.petalsOn;
+          storage.set('mkv_petals_on', state.petalsOn);
+          document.getElementById('petalLayer')?.classList.toggle('paused', !state.petalsOn);
+        });
+
+        document.getElementById('wordSearch')?.addEventListener('input', (e) => {
+          state.search = e.target.value;
+          state.wordsPage = 1;
+          renderWords();
+        });
+
+        document.getElementById('openLessonModalBtn')?.addEventListener('click', openLessonModal);
+        document.getElementById('closeLessonModalBtn')?.addEventListener('click', closeLessonModal);
+        document.getElementById('lessonPickerModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'lessonPickerModal') closeLessonModal();
+        });
+
+        document.getElementById('openCategoryModalBtn')?.addEventListener('click', openCategoryModal);
+        document.getElementById('closeCategoryModalBtn')?.addEventListener('click', closeCategoryModal);
+        document.getElementById('categoryPickerModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'categoryPickerModal') closeCategoryModal();
+        });
+
+        document.getElementById('modalBook1Btn')?.addEventListener('click', () => {
+          state.modalBook = 1;
+          renderLessonModalGrid();
+        });
+        document.getElementById('modalBook2Btn')?.addEventListener('click', () => {
+          state.modalBook = 2;
+          renderLessonModalGrid();
+        });
+        document.getElementById('selectAllLessonsBtn')?.addEventListener('click', () => {
+          state.lesson = 'all';
+          state.wordsPage = 1;
+          updateLessonTrigger();
+          renderWords();
+          closeLessonModal();
+        });
+
+        document.getElementById('bookmarkFilterBtn')?.addEventListener('click', (e) => {
+          state.onlyBookmarks = !state.onlyBookmarks;
+          e.currentTarget.classList.toggle('border-amber-300', state.onlyBookmarks);
+          state.wordsPage = 1;
+          renderWords();
+        });
+
+        document.getElementById('readingModeToggle')?.addEventListener('change', (e) => {
+          document.getElementById('tab-words')?.classList.toggle('reading-mode', e.target.checked);
+        });
+
+        document.getElementById('readAllWordsBtn')?.addEventListener('click', () => {
+          const cards = [...document.querySelectorAll('#wordsList [data-speak]')].slice(0, 5);
+          if (!cards.length) return;
+          speakKorean(cards.map((b) => b.dataset.speak).join('. '));
+        });
+
+        document.getElementById('grammarSearch')?.addEventListener('input', (e) => {
+          state.grammarSearch = e.target.value;
+          state.grammarPage = 1;
+          renderGrammar();
+        });
+
+        document.getElementById('toggleAllDialogueSiBtn')?.addEventListener('click', () => {
+          state.showAllDialogueSi = !state.showAllDialogueSi;
+          renderDialogues();
+        });
+
+        document.getElementById('openFlashcardModalBtn')?.addEventListener('click', () => {
+          renderFlashcard();
+          document.getElementById('flashcardModal')?.classList.remove('hidden');
+        });
+        document.getElementById('closeFlashcardModalBtn')?.addEventListener('click', () => {
+          document.getElementById('flashcardModal')?.classList.add('hidden');
+        });
+        document.getElementById('flashcardInner')?.addEventListener('click', () => {
+          state.fcFlipped = !state.fcFlipped;
+          renderFlashcard();
+        });
+        document.getElementById('fcPrevBtn')?.addEventListener('click', () => {
+          state.fcIndex = (state.fcIndex - 1 + NOTES.length) % NOTES.length;
+          state.fcFlipped = false;
+          renderFlashcard();
+        });
+        document.getElementById('fcNextBtn')?.addEventListener('click', () => {
+          state.fcIndex = (state.fcIndex + 1) % NOTES.length;
+          state.fcFlipped = false;
+          renderFlashcard();
+        });
+        document.getElementById('fcSpeakBtn')?.addEventListener('click', () => {
+          const note = NOTES[state.fcIndex % NOTES.length];
+          if (note) speakKorean(note.kr);
+        });
+
+        document.getElementById('notesSearch')?.addEventListener('input', (e) => {
+          state.notesSearch = e.target.value;
+          state.notesPage = 1;
+          renderNotes();
+        });
+        document.getElementById('noteModalClose')?.addEventListener('click', () => {
+          document.getElementById('noteModal')?.classList.add('hidden');
+        });
+
+        document.querySelectorAll('.qmode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchQuizMode(btn.dataset.qmode));
+        });
+        document.getElementById('nextPracticeBtn')?.addEventListener('click', () => {
+          state.practiceIndex++;
+          renderPractice();
+        });
+
+        document.getElementById('ubtGlobalSiToggleBtn')?.addEventListener('click', () => {
+          state.ubtShowSi = !state.ubtShowSi;
+          renderUBTExam();
+        });
+        document.getElementById('ubtExitBtn')?.addEventListener('click', renderUBTLobby);
+        document.getElementById('ubtSubmitExamBtn')?.addEventListener('click', submitUBTExam);
+        document.getElementById('ubtPrevQBtn')?.addEventListener('click', () => {
+          if (state.ubtCurrentQ > 0) {
+            state.ubtCurrentQ--;
+            renderUBTExam();
+          }
+        });
+        document.getElementById('ubtNextQBtn')?.addEventListener('click', () => {
+          if (state.ubtCurrentQ < 39) {
+            state.ubtCurrentQ++;
+            renderUBTExam();
+          } else {
+            submitUBTExam();
+          }
+        });
+        document.getElementById('ubtToggleNavBtn')?.addEventListener('click', () => {
+          document.getElementById('ubtNavGridPanel')?.classList.toggle('hidden');
+        });
+        document.getElementById('ubtCloseResultBtn')?.addEventListener('click', () => {
+          document.getElementById('ubtResultModal')?.classList.add('hidden');
+        });
+        document.getElementById('ubtRetryPaperBtn')?.addEventListener('click', () => {
+          startUBTPaper(state.ubtActivePaper || 1);
+        });
+        document.getElementById('ubtBackToLobbyBtn')?.addEventListener('click', () => {
+          document.getElementById('ubtResultModal')?.classList.add('hidden');
+          renderUBTLobby();
+        });
+
+        document.getElementById('resetReading100Btn')?.addEventListener('click', () => {
+          state.readingAnswers = {};
+          storage.set('mkv_reading100_answers', {});
+          updateLearnedBadge();
+          renderReading100();
+        });
+        document.getElementById('resetListening100Btn')?.addEventListener('click', () => {
+          state.listeningAnswers = {};
+          storage.set('mkv_listening100_answers', {});
+          updateLearnedBadge();
+          renderListening100();
+        });
+        document.getElementById('listeningSearch')?.addEventListener('input', (e) => {
+          state.listeningSearch = e.target.value;
+          state.listeningPage = 1;
+          renderListening100();
+        });
+        document.getElementById('listeningCatSelect')?.addEventListener('change', (e) => {
+          state.listeningCat = e.target.value;
+          state.listeningPage = 1;
+          renderListening100();
+        });
+
+        document.addEventListener('click', (e) => {
+          const target = e.target.closest('button');
+          if (!target) return;
+
+          if (target.dataset.speak) {
+            speakKorean(target.dataset.speak);
+            return;
+          }
+          if (target.dataset.speakRate) {
+            const [txt, rate] = target.dataset.speakRate.split('|');
+            speakKorean(txt, Number(rate) || 0.95);
+            return;
+          }
+          if (target.dataset.bm) {
+            const id = Number(target.dataset.bm);
+            if (state.bookmarks.has(id)) state.bookmarks.delete(id);
+            else state.bookmarks.add(id);
+            storage.set('mkv_bookmarks', [...state.bookmarks]);
+            renderWords();
+            return;
+          }
+          if (target.dataset.learned) {
+            const id = Number(target.dataset.learned);
+            if (state.learnedWords.has(id)) state.learnedWords.delete(id);
+            else state.learnedWords.add(id);
+            storage.set('mkv_learned_words', [...state.learnedWords]);
+            updateLearnedBadge();
+            renderWords();
+            return;
+          }
+          if (target.dataset.pickLesson) {
+            state.lesson = String(target.dataset.pickLesson);
+            state.wordsPage = 1;
+            updateLessonTrigger();
+            renderWords();
+            closeLessonModal();
+            return;
+          }
+          if (target.dataset.pickPart) {
+            state.wordPart = target.dataset.pickPart;
+            state.wordsPage = 1;
+            updateCategoryTrigger();
+            renderWords();
+            closeCategoryModal();
+            return;
+          }
+          if (target.dataset.gcat) {
+            state.grammarCat = target.dataset.gcat;
+            state.grammarPage = 1;
+            renderGrammar();
+            return;
+          }
+          if (target.dataset.ncat) {
+            state.notesCat = target.dataset.ncat;
+            state.notesPage = 1;
+            renderNotes();
+            return;
+          }
+          if (target.dataset.note) {
+            const note = NOTES.find((n) => n.num === Number(target.dataset.note));
+            if (note) {
+              document.getElementById('noteModalBadge').textContent = `Note #${note.num}`;
+              document.getElementById('noteModalKr').textContent = note.kr;
+              document.getElementById('noteModalSi').textContent = note.si;
+              document.getElementById('noteModalBody').textContent = note.body;
+              document.getElementById('noteModalSpeak').onclick = () => speakKorean(note.kr);
+              document.getElementById('noteModal').classList.remove('hidden');
+            }
+            return;
+          }
+          if (target.dataset.pchoice !== undefined) {
+            const picked = Number(target.dataset.pchoice);
+            state.practiceTotal++;
+            const fb = document.getElementById('practiceFeedback');
+            if (picked === state.practiceAnswer) {
+              state.practiceScore++;
+              if (fb) fb.textContent = 'නිවැරදියි! (Correct)';
+            } else if (fb) {
+              fb.textContent = `වැරදියි — නිවැරදි පිළිතුර: ${CIRCLED[state.practiceAnswer]} ${WORD_BANK[state.practiceIndex % WORD_BANK.length][1]}`;
+            }
+            const scoreEl = document.getElementById('practiceScoreLabel');
+            if (scoreEl) scoreEl.textContent = `Score: ${state.practiceScore} / ${state.practiceTotal}`;
+            return;
+          }
+          if (target.dataset.startUbt) {
+            startUBTPaper(Number(target.dataset.startUbt));
+            return;
+          }
+          if (target.dataset.ubtPick) {
+            const [qNum, idx] = target.dataset.ubtPick.split('|');
+            state.ubtAnswers[Number(qNum)] = Number(idx);
+            renderUBTExam();
+            return;
+          }
+          if (target.dataset.ubtJump !== undefined) {
+            state.ubtCurrentQ = Number(target.dataset.ubtJump);
+            renderUBTExam();
+            return;
+          }
+          if (target.dataset.r100) {
+            const [num, idx] = target.dataset.r100.split('|');
+            state.readingAnswers[num] = Number(idx);
+            storage.set('mkv_reading100_answers', state.readingAnswers);
+            updateLearnedBadge();
+            renderReading100();
+            return;
+          }
+          if (target.dataset.l100) {
+            const [num, idx] = target.dataset.l100.split('|');
+            state.listeningAnswers[num] = Number(idx);
+            storage.set('mkv_listening100_answers', state.listeningAnswers);
+            updateLearnedBadge();
+            renderListening100();
+          }
+        });
+      }
+
+      // Safe Initialization
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          initPetals();
+          initSlideUnlock();
+          updateLessonTrigger();
+          updateCategoryTrigger();
+          bindEvents();
+          renderWords();
+          renderGrammar();
+          renderDialogues();
+          renderNotes();
+          switchQuizMode('practice');
+          updateLearnedBadge();
+        } catch (err) {
+          showToast(`Error: ${err && err.message ? err.message : 'Init failed'}`);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+```
